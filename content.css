@@ -310,3 +310,70 @@
 .dt-popup-body::-webkit-scrollbar-thumb:hover {
   background: #26272b;
 }
+
+/* ===== ページ全体翻訳バー ===== */
+.dt-page-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 999998;
+  background: linear-gradient(135deg, #5865f2 0%, #7289da 100%);
+  color: #ffffff;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  transform: translateY(-100%);
+  transition: transform 0.3s ease;
+}
+
+.dt-page-bar-visible {
+  transform: translateY(0);
+}
+
+.dt-page-bar-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dt-page-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dt-page-bar-restore {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  padding: 4px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.15s ease;
+}
+
+.dt-page-bar-restore:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.dt-page-bar-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+  transition: color 0.15s ease;
+}
+
+.dt-page-bar-close:hover {
+  color: #ffffff;
+}

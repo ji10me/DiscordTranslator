@@ -168,38 +168,83 @@ function createMenuSeparator(classes) {
   return sep;
 }
 
+// ページ全体翻訳メニューアイテムを作成
+function createPageTranslateMenuItem(classes, label, langCode) {
+  const item = document.createElement('div');
+
+  const classNames = [classes.item, classes.labelContainer, classes.colorDefault].filter(Boolean);
+  item.className = classNames.join(' ') + ' dt-menu-item';
+  item.setAttribute('role', 'menuitem');
+  item.setAttribute('tabindex', '-1');
+  item.id = `dt-page-translate-${langCode}`;
+
+  const labelDiv = document.createElement('div');
+  labelDiv.className = classes.label || '';
+  labelDiv.textContent = label;
+  item.appendChild(labelDiv);
+
+  item.addEventListener('mouseenter', () => {
+    const menu = item.closest('[role="menu"]');
+    if (menu) {
+      menu.querySelectorAll('[role="menuitem"]').forEach(el => {
+        const focusedClass = Array.from(el.classList).find(c => c.startsWith('focused_'));
+        if (focusedClass) el.classList.remove(focusedClass);
+      });
+    }
+  });
+
+  item.addEventListener('click', async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    const result = await chrome.storage.local.get('settings');
+    const targetLang = langCode === 'auto' ? (result.settings?.targetLang || 'ja') : langCode;
+    translateEntirePage(targetLang);
+  });
+
+  return item;
+}
+
 // Discordのコンテキストメニューに翻訳ボタンを注入
 function injectTranslateButtons(menuElement) {
   // 既に注入済みなら何もしない
   if (menuElement.querySelector('.dt-menu-item')) return;
 
-  // テキストがなければ注入しない
-  if (!lastSelectedText) return;
-
   const classes = getDiscordMenuClasses(menuElement);
   if (!classes || !classes.item) return;
 
+  const scroller = menuElement.querySelector('[class*="scroller_"]') || menuElement;
+
   // セパレーターを作成
   const separator = createMenuSeparator(classes);
-
-  // 翻訳メニューアイテムを作成
-  const translateItem = createTranslateMenuItem(
-    classes, '🌐 翻訳する', 'auto', lastSelectedText
-  );
-  const translateToJa = createTranslateMenuItem(
-    classes, '🇯🇵 日本語に翻訳', 'ja', lastSelectedText
-  );
-  const translateToEn = createTranslateMenuItem(
-    classes, '🇺🇸 英語に翻訳', 'en', lastSelectedText
-  );
-
-  // メニューの末尾に追加
-  // scroller要素がある場合はその中に追加
-  const scroller = menuElement.querySelector('[class*="scroller_"]') || menuElement;
   scroller.appendChild(separator);
-  scroller.appendChild(translateItem);
-  scroller.appendChild(translateToJa);
-  scroller.appendChild(translateToEn);
+
+  // テキストがある場合はテキスト翻訳メニューを追加
+  if (lastSelectedText) {
+    const translateItem = createTranslateMenuItem(
+      classes, '🌐 翻訳する', 'auto', lastSelectedText
+    );
+    const translateToJa = createTranslateMenuItem(
+      classes, '🇯🇵 日本語に翻訳', 'ja', lastSelectedText
+    );
+    const translateToEn = createTranslateMenuItem(
+      classes, '🇺🇸 英語に翻訳', 'en', lastSelectedText
+    );
+    scroller.appendChild(translateItem);
+    scroller.appendChild(translateToJa);
+    scroller.appendChild(translateToEn);
+
+    // テキスト翻訳とページ翻訳の間にセパレーター
+    const separator2 = createMenuSeparator(classes);
+    scroller.appendChild(separator2);
+  }
+
+  // ページ全体翻訳ボタン（常に表示）
+  const pageTranslate = createPageTranslateMenuItem(
+    classes, '📄 ページ全体を翻訳', 'auto'
+  );
+  scroller.appendChild(pageTranslate);
 }
 
 // MutationObserverでDiscordのメニュー出現を監視
@@ -240,6 +285,152 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   return true;
 });
+
+// ===== ページ全体翻訳 =====
+
+let pageTranslated = false;
+
+async function translateEntirePage(targetLang) {
+  // 既に翻訳バーが表示中ならトグルで元に戻す
+  const existingBar = document.getElementById('dt-page-translate-bar');
+  if (existingBar && pageTranslated) {
+    restoreOriginalTexts();
+    existingBar.remove();
+    pageTranslated = false;
+    return;
+  }
+
+  // ステータスバーを表示
+  showPageTranslateBar(targetLang, 'loading');
+
+  // メッセージエリア内の全テキスト要素を取得
+  const messageSelectors = [
+    '[class*="messageContent_"]',
+    '[class*="markup_"]',
+    '[class*="headerText_"]',
+    '[class*="title_"]',
+    '[class*="name_"]',
+    '[class*="topic_"]'
+  ];
+
+  const elements = document.querySelectorAll(messageSelectors.join(','));
+  const textElements = [];
+
+  elements.forEach(el => {
+    // 既に翻訳済みの要素はスキップ
+    if (el.dataset.dtOriginal) return;
+    const text = el.textContent.trim();
+    if (text && text.length > 0) {
+      textElements.push(el);
+    }
+  });
+
+  if (textElements.length === 0) {
+    showPageTranslateBar(targetLang, 'done', 0);
+    return;
+  }
+
+  // バッチ翻訳（まとめて翻訳してリクエスト数を減らす）
+  let translatedCount = 0;
+  const batchSize = 10;
+
+  for (let i = 0; i < textElements.length; i += batchSize) {
+    const batch = textElements.slice(i, i + batchSize);
+    const texts = batch.map(el => el.textContent.trim());
+
+    // 各テキストを個別に翻訳
+    const promises = texts.map(text => translateText(text, targetLang));
+    const results = await Promise.all(promises);
+
+    results.forEach((result, idx) => {
+      if (result.success && result.translatedText) {
+        const el = batch[idx];
+        // 原文を保存
+        el.dataset.dtOriginal = el.textContent;
+        el.textContent = result.translatedText;
+        el.style.borderLeft = '2px solid #5865f2';
+        el.style.paddingLeft = '4px';
+      }
+    });
+
+    translatedCount += batch.length;
+    showPageTranslateBar(targetLang, 'progress', translatedCount, textElements.length);
+  }
+
+  pageTranslated = true;
+  showPageTranslateBar(targetLang, 'done', textElements.length);
+}
+
+// 原文に戻す
+function restoreOriginalTexts() {
+  const translated = document.querySelectorAll('[data-dt-original]');
+  translated.forEach(el => {
+    el.textContent = el.dataset.dtOriginal;
+    delete el.dataset.dtOriginal;
+    el.style.borderLeft = '';
+    el.style.paddingLeft = '';
+  });
+}
+
+// ページ翻訳ステータスバーを表示
+function showPageTranslateBar(targetLang, status, count, total) {
+  let bar = document.getElementById('dt-page-translate-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'dt-page-translate-bar';
+    bar.className = 'dt-page-bar';
+    document.body.appendChild(bar);
+
+    // アニメーション
+    requestAnimationFrame(() => bar.classList.add('dt-page-bar-visible'));
+  }
+
+  const langName = LANG_NAMES[targetLang] || targetLang;
+
+  if (status === 'loading') {
+    bar.innerHTML = `
+      <div class="dt-page-bar-content">
+        <div class="dt-spinner" style="width:16px;height:16px;"></div>
+        <span>ページを${langName}に翻訳中...</span>
+      </div>
+      <button class="dt-page-bar-close" id="dt-page-bar-close">✕</button>
+    `;
+  } else if (status === 'progress') {
+    bar.innerHTML = `
+      <div class="dt-page-bar-content">
+        <div class="dt-spinner" style="width:16px;height:16px;"></div>
+        <span>${langName}に翻訳中... (${count}/${total})</span>
+      </div>
+      <button class="dt-page-bar-close" id="dt-page-bar-close">✕</button>
+    `;
+  } else if (status === 'done') {
+    bar.innerHTML = `
+      <div class="dt-page-bar-content">
+        <span>✅ ${count || 0}件を${langName}に翻訳しました</span>
+      </div>
+      <div class="dt-page-bar-actions">
+        <button class="dt-page-bar-restore" id="dt-page-bar-restore">元に戻す</button>
+        <button class="dt-page-bar-close" id="dt-page-bar-close">✕</button>
+      </div>
+    `;
+    const restoreBtn = bar.querySelector('#dt-page-bar-restore');
+    if (restoreBtn) {
+      restoreBtn.addEventListener('click', () => {
+        restoreOriginalTexts();
+        bar.remove();
+        pageTranslated = false;
+      });
+    }
+  }
+
+  const closeBtn = bar.querySelector('#dt-page-bar-close');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      bar.classList.remove('dt-page-bar-visible');
+      setTimeout(() => bar.remove(), 200);
+    });
+  }
+}
 
 // ===== Google翻訳 =====
 
