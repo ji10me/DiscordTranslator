@@ -1,0 +1,312 @@
+/* ========================================
+   Discord Translator - Content Styles
+   DiscordのダークテーマUIに合わせたデザイン
+   ======================================== */
+
+/* ===== Discordメニュー注入スタイル ===== */
+
+/* 注入した翻訳メニューアイテム */
+.dt-menu-item {
+  cursor: pointer !important;
+}
+
+.dt-menu-item:hover {
+  background-color: #5865f2 !important;
+  color: #ffffff !important;
+  border-radius: 2px;
+}
+
+.dt-menu-item:hover * {
+  color: #ffffff !important;
+}
+
+/* 注入したセパレーター */
+.dt-menu-separator {
+  margin: 4px;
+  border-bottom: 1px solid #3f4147;
+  height: 0;
+}
+
+
+/* ポップアップオーバーレイ */
+.dt-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.dt-popup-visible {
+  opacity: 1;
+}
+
+.dt-popup-hiding {
+  opacity: 0;
+}
+
+/* ポップアップカード */
+.dt-popup-card {
+  max-width: 520px;
+  min-width: 380px;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  transform: translateY(10px);
+  transition: transform 0.2s ease;
+}
+
+.dt-popup-visible .dt-popup-card {
+  transform: translateY(0);
+}
+
+/* ポップアップ本体 */
+.dt-popup > div:first-child,
+.dt-popup-header,
+.dt-popup-body,
+.dt-popup-footer {
+  box-sizing: border-box;
+}
+
+.dt-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #5865f2 0%, #7289da 100%);
+  border-radius: 12px 12px 0 0;
+}
+
+.dt-popup-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.dt-popup-icon {
+  font-size: 20px;
+}
+
+.dt-popup-close {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #ffffff;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.dt-popup-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ポップアップボディ */
+.dt-popup-body {
+  background: #2b2d31;
+  padding: 20px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* セクション */
+.dt-section {
+  margin-bottom: 4px;
+}
+
+.dt-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #b5bac1;
+  margin-bottom: 8px;
+}
+
+.dt-original-text {
+  color: #dbdee1;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 12px 16px;
+  background: #1e1f22;
+  border-radius: 8px;
+  border-left: 3px solid #5865f2;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.dt-translated-text {
+  min-height: 40px;
+}
+
+.dt-result-text {
+  color: #f2f3f5;
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 12px 16px;
+  background: #1e1f22;
+  border-radius: 8px;
+  border-left: 3px solid #57f287;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* 区切り線 */
+.dt-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.dt-divider-line {
+  flex: 1;
+  height: 1px;
+  background: #3f4147;
+}
+
+.dt-divider-icon {
+  color: #5865f2;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* ローディング */
+.dt-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  color: #b5bac1;
+  font-size: 14px;
+}
+
+.dt-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid #3f4147;
+  border-top-color: #5865f2;
+  border-radius: 50%;
+  animation: dt-spin 0.8s linear infinite;
+}
+
+@keyframes dt-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* フェードインアニメーション */
+.dt-fade-in {
+  animation: dt-fadeIn 0.3s ease;
+}
+
+@keyframes dt-fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* エラー表示 */
+.dt-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: rgba(237, 66, 69, 0.15);
+  border-radius: 8px;
+  color: #f38688;
+  font-size: 14px;
+  border-left: 3px solid #ed4245;
+}
+
+.dt-error-icon {
+  font-size: 18px;
+}
+
+/* フッター */
+.dt-popup-footer {
+  background: #232428;
+  padding: 12px 20px;
+  border-radius: 0 0 12px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dt-detected-lang {
+  font-size: 12px;
+  color: #80848e;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.dt-open-google {
+  background: transparent;
+  border: 1px solid #4e5058;
+  color: #b5bac1;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.dt-open-google:hover {
+  background: #4e5058;
+  color: #f2f3f5;
+}
+
+.dt-copy-btn {
+  background: transparent;
+  border: 1px solid #4e5058;
+  color: #b5bac1;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.dt-copy-btn:hover {
+  background: #4e5058;
+  color: #f2f3f5;
+}
+
+/* スクロールバーカスタマイズ */
+.dt-popup-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dt-popup-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dt-popup-body::-webkit-scrollbar-thumb {
+  background: #1a1b1e;
+  border-radius: 3px;
+}
+
+.dt-popup-body::-webkit-scrollbar-thumb:hover {
+  background: #26272b;
+}

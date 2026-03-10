@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord Translator 設定</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <div class="popup-header">
+      <span class="popup-logo">🌐</span>
+      <h1 class="popup-title">Discord Translator</h1>
+    </div>
+
+    <div class="popup-body">
+      <!-- 翻訳モード -->
+      <div class="setting-group">
+        <label class="setting-label">翻訳モード</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="mode" value="popup" id="mode-popup">
+            <span class="radio-custom"></span>
+            <div class="radio-content">
+              <span class="radio-title">ポップアップ</span>
+              <span class="radio-desc">ページ内に翻訳結果を表示</span>
+            </div>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="mode" value="tab" id="mode-tab">
+            <span class="radio-custom"></span>
+            <div class="radio-content">
+              <span class="radio-title">新しいタブ</span>
+              <span class="radio-desc">Google翻訳を新しいタブで開く</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- 翻訳先言語 -->
+      <div class="setting-group">
+        <label class="setting-label" for="target-lang">デフォルト翻訳先言語</label>
+        <select id="target-lang" class="select-input">
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="en">🇺🇸 英語</option>
+          <option value="zh-CN">🇨🇳 中国語（簡体）</option>
+          <option value="zh-TW">🇹🇼 中国語（繁体）</option>
+          <option value="ko">🇰🇷 韓国語</option>
+          <option value="fr">🇫🇷 フランス語</option>
+          <option value="de">🇩🇪 ドイツ語</option>
+          <option value="es">🇪🇸 スペイン語</option>
+          <option value="pt">🇵🇹 ポルトガル語</option>
+          <option value="ru">🇷🇺 ロシア語</option>
+          <option value="ar">🇸🇦 アラビア語</option>
+          <option value="hi">🇮🇳 ヒンディー語</option>
+          <option value="th">🇹🇭 タイ語</option>
+          <option value="vi">🇻🇳 ベトナム語</option>
+          <option value="id">🇮🇩 インドネシア語</option>
+          <option value="it">🇮🇹 イタリア語</option>
+          <option value="nl">🇳🇱 オランダ語</option>
+          <option value="pl">🇵🇱 ポーランド語</option>
+          <option value="tr">🇹🇷 トルコ語</option>
+          <option value="uk">🇺🇦 ウクライナ語</option>
+          <option value="sv">🇸🇪 スウェーデン語</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="popup-footer">
+      <div class="save-status" id="save-status"></div>
+      <div class="footer-info">
+        <span>v1.0.0</span>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+/* ========================================
+   Discord Translator - Popup Styles
+   ======================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 320px;
+  font-family: 'gg sans', 'Noto Sans', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background: #2b2d31;
+  color: #dbdee1;
+}
+
+/* コンテナ */
+.popup-container {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ヘッダー */
+.popup-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #5865f2 0%, #7289da 100%);
+}
+
+.popup-logo {
+  font-size: 24px;
+}
+
+.popup-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+}
+
+/* ボディ */
+.popup-body {
+  padding: 16px 20px;
+}
+
+/* 設定グループ */
+.setting-group {
+  margin-bottom: 20px;
+}
+
+.setting-group:last-child {
+  margin-bottom: 0;
+}
+
+.setting-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #b5bac1;
+  margin-bottom: 10px;
+}
+
+/* ラジオボタングループ */
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1e1f22;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+  border: 2px solid transparent;
+}
+
+.radio-option:hover {
+  background: #232428;
+}
+
+.radio-option:has(input:checked) {
+  border-color: #5865f2;
+  background: rgba(88, 101, 242, 0.08);
+}
+
+.radio-option input[type="radio"] {
+  display: none;
+}
+
+.radio-custom {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #4e5058;
+  position: relative;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease;
+}
+
+.radio-option:has(input:checked) .radio-custom {
+  border-color: #5865f2;
+}
+
+.radio-custom::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5865f2;
+  transition: transform 0.15s ease;
+}
+
+.radio-option:has(input:checked) .radio-custom::after {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.radio-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.radio-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f2f3f5;
+}
+
+.radio-desc {
+  font-size: 12px;
+  color: #80848e;
+}
+
+/* セレクトボックス */
+.select-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: #1e1f22;
+  border: 2px solid #3f4147;
+  border-radius: 8px;
+  color: #f2f3f5;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23b5bac1' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 30px;
+}
+
+.select-input:focus {
+  border-color: #5865f2;
+}
+
+.select-input:hover {
+  border-color: #5865f2;
+}
+
+.select-input option {
+  background: #1e1f22;
+  color: #f2f3f5;
+}
+
+/* フッター */
+.popup-footer {
+  padding: 10px 20px;
+  background: #232428;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #1e1f22;
+}
+
+.save-status {
+  font-size: 12px;
+  color: #57f287;
+  font-weight: 500;
+  min-height: 16px;
+  transition: opacity 0.3s ease;
+}
+
+.footer-info {
+  font-size: 11px;
+  color: #80848e;
+}
